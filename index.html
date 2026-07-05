@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIKA • Voice Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&amp;family=Inter:wght@300;400;500&amp;display=swap');
+        
+        :root {
+            --neon-blue: #00f0ff;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .futuristic-font {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 3px;
+        }
+
+        .neon-text {
+            color: #00f0ff;
+            text-shadow: 
+                0 0 5px #00f0ff,
+                0 0 10px #00f0ff,
+                0 0 20px #00f0ff;
+        }
+
+        .neon-border {
+            border-color: #00f0ff;
+            box-shadow: 
+                0 0 5px #00f0ff,
+                0 0 15px #00f0ff,
+                inset 0 0 10px rgba(0, 240, 255, 0.1);
+        }
+
+        .neon-glow {
+            box-shadow: 
+                0 0 10px #00f0ff,
+                0 0 30px #00f0ff,
+                0 0 60px rgba(0, 240, 255, 0.5);
+        }
+
+        .space-bg {
+            background: radial-gradient(circle at center, #0a0a1f 0%, #000000 80%);
+        }
+
+        .hud-frame {
+            position: relative;
+        }
+        
+        .hud-frame::before,
+        .hud-frame::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #00f0ff;
+            opacity: 0.6;
+        }
+        
+        .hud-frame::before {
+            top: -8px;
+            left: -8px;
+            border-right: none;
+            border-bottom: none;
+        }
+        
+        .hud-frame::after {
+            bottom: -8px;
+            right: -8px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .ai-orb {
+            width: 320px;
+            height: 320px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .ai-orb:active {
+            transform: scale(0.98);
+        }
+
+        .orb-core {
+            animation: orb-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes orb-pulse {
+            0%, 100% { 
+                box-shadow: 0 0 40px #00f0ff, 0 0 80px #00f0ff, inset 0 0 30px rgba(255,255,255,0.3);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 70px #00f0ff, 0 0 120px #00f0ff, inset 0 0 50px rgba(255,255,255,0.5);
+                transform: scale(1.02);
+            }
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 9999px;
+            border: 1px solid #00f0ff;
+            opacity: 0.7;
+        }
+
+        .ring-1 {
+            inset: 15px;
+            animation: spin 25s linear infinite;
+        }
+        
+        .ring-2 {
+            inset: 35px;
+            animation: spin 12s linear infinite reverse;
+            border-width: 2px;
+        }
+        
+        .ring-3 {
+            inset: 55px;
+            animation: spin 8s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(
+                to right, 
+                transparent, 
+                #00f0ff, 
+                transparent
+            );
+            box-shadow: 0 0 15px #00f0ff;
+            animation: scan-move 2.5s linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes scan-move {
+            0% { top: 15%; }
+            100% { top: 85%; }
+        }
+
+        .neon-button {
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .neon-button:hover {
+            box-shadow: 0 0 20px #00f0ff;
+            background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        .neon-button:active {
+            transform: scale(0.95);
+        }
+
+        .mic-button {
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .mic-button.listening {
+            background-color: #1a0033;
+            border-color: #ff00aa;
+            box-shadow: 0 0 30px #ff00aa;
+            animation: mic-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes mic-pulse {
+            0%, 100% { box-shadow: 0 0 30px #ff00aa; }
+            50% { box-shadow: 0 0 50px #ff00aa, 0 0 80px #ff00aa; }
+        }
+
+        .holographic-text {
+            background: linear-gradient(90deg, #00f0ff, #ffffff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: holographic-shift 3s linear infinite;
+            background-size: 200% 100%;
+        }
+
+        @keyframes holographic-shift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 1.5s infinite alternate;
+        }
+
+        .command-chip {
+            transition: all 0.2s ease;
+        }
+        
+        .command-chip:hover {
+            background-color: rgba(0, 240, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .response-text {
+            min-height: 4.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .hud-text {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .sci-fi-panel {
+            background: rgba(10, 10, 31, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .floating-hud {
+            animation: float-hud 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#05050f] text-white overflow-hidden">
+    <!-- Top HUD Bar -->
+    <div class="h-16 border-b border-[#00f0ff]/20 bg-black/60 backdrop-blur-xl flex items-center justify-between px-6 z-50 relative">
+        <div class="flex items-center gap-x-4">
+            <!-- Logo -->
+            <div class="flex items-center gap-x-3">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#00f0ff] to-[#0066ff] flex items-center justify-center shadow-[0_0_20px_#00f0ff]">
+                    <span class="text-black font-bold text-2xl futuristic-font tracking-[-1px]">P</span>
+                </div>
+                <div>
+                    <div class="futuristic-font text-3xl font-bold tracking-[4px] neon-text">PIKA</div>
+                    <div class="text-[10px] text-[#00f0ff]/60 -mt-1.5 tracking-[2px]">SUIT INTERFACE v2.4</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-x-8 text-sm">
+            <!-- Status -->
+            <div class="flex items-center gap-x-2">
+                <div class="flex items-center gap-x-1.5">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-emerald-400 text-xs tracking-widest font-medium">SUIT LINKED</span>
+                </div>
+            </div>
+            
+            <!-- Live Time -->
+            <div class="flex items-center gap-x-2 px-3 py-1 bg-black/40 rounded border border-[#00f0ff]/20">
+                <i class="fa-regular fa-clock text-[#00f0ff]"></i>
+                <span id="live-time" class="font-mono text-[#00f0ff] text-sm tracking-wider"></span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-x-3">
+            <button onclick="enterFullscreen()" 
+                    class="px-3 py-1.5 text-xs border border-[#00f0ff]/40 hover:bg-[#00f0ff]/10 rounded flex items-center gap-x-2 transition-colors">
+                <i class="fa-solid fa-expand text-[#00f0ff]"></i>
+                <span class="hidden md:inline text-xs tracking-widest">IMMERSION</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex items-center justify-center relative p-4 md:p-8 space-bg min-h-[calc(100vh-4rem)]">
+        
+        <!-- Animated Stars Background -->
+        <canvas id="stars-canvas" class="absolute inset-0 z-0 pointer-events-none"></canvas>
+        
+        <!-- Subtle Grid Overlay -->
+        <div class="absolute inset-0 z-0 pointer-events-none" 
+             style="background-image: linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+                     background-size: 60px 60px;"></div>
+
+        <!-- Central HUD Container -->
+        <div class="relative z-10 w-full max-w-[920px]">
+            
+            <!-- Top Status Bar -->
+            <div class="flex justify-center mb-6">
+                <div class="px-6 py-1.5 rounded-full border border-[#00f0ff]/30 bg-black/60 flex items-center gap-x-3 text-xs">
+                    <div class="flex items-center gap-x-2">
+                        <span class="text-[#00f0ff]">AI CORE</span>
+                        <span class="px-2 py-px bg-[#00f0ff]/20 text-[#00f0ff] rounded text-[10px]">STABLE</span>
+                    </div>
+                    <div class="w-px h-3 bg-[#00f0ff]/30"></div>
+                    <div class="text-[#00f0ff]/70">ALL SYSTEMS NOMINAL</div>
+                </div>
+            </div>
+
+            <!-- Main Orb + Interface -->
+            <div class="flex flex-col items-center">
+                
+                <!-- Holographic Label -->
+                <div class="mb-4 text-center">
+                    <div class="inline-flex items-center gap-x-2 px-4 py-1 rounded-full bg-[#00f0ff]/5 border border-[#00f0ff]/40">
+                        <div class="w-1.5 h-1.5 bg-[#00f0ff] rounded-full animate-pulse"></div>
+                        <span class="text-xs tracking-[3px] text-[#00f0ff] font-medium">VOICE INTERFACE ACTIVE</span>
+                    </div>
+                </div>
+
+                <!-- THE AI ORB -->
+                <div id="ai-orb-container" 
+                     class="relative flex flex-col items-center"
+                     onclick="toggleListening()">
+                    
+                    <div id="ai-orb" 
+                         class="ai-orb rounded-full flex items-center justify-center neon-glow"
+                         style="box-shadow: 0 0 40px #00f0ff, 0 0 90px rgba(0, 240, 255, 0.4);">
+                        
+                        <!-- Background layers -->
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0a1a2e] via-[#05050f] to-black"></div>
+                        
+                        <!-- Rotating rings -->
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                        
+                        <!-- Core glowing orb -->
+                        <div id="orb-core" 
+                             class="orb-core absolute inset-[22%] rounded-full bg-gradient-to-br from-[#00f0ff] via-[#0066ff] to-[#00aaff] flex items-center justify-center"
+                             style="box-shadow: 0 0 50px #00f0ff, inset 0 0 40px rgba(255,255,255,0.6);">
+                            
+                            <!-- Inner highlight -->
+                            <div class="absolute inset-4 rounded-full bg-white/30"></div>
+                            
+                            <!-- PIKA Text -->
+                            <div class="relative z-10 text-center">
+                                <div class="futuristic-font text-6xl font-bold text-white tracking-[6px]"
+                                     style="text-shadow: 0 0 15px #fff, 0 0 35px #00f0ff;">
+                                    PIKA
+                                </div>
+                                <div class="text-[10px] text-white/70 tracking-[4px] -mt-1">v2.4</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Scanning line -->
+                        <div id="scan-line" class="scan-line"></div>
+                        
+                        <!-- Corner HUD accents inside orb -->
+                        <div class="absolute top-6 left-6 w-4 h-px bg-[#00f0ff]"></div>
+                        <div class="absolute top-6 left-6 w-px h-4 bg-[#00f0ff]"></div>
+                        <div class="absolute bottom-6 right-6 w-4 h-px bg-[#00f0ff]"></div>
+                        <div class="absolute bottom-6 right-6 w-px h-4 bg-[#00f0ff]"></div>
+                    </div>
+                    
+                    <!-- Status text under orb -->
+                    <div class="mt-5 text-center">
+                        <div id="orb-status" 
+                             class="text-xs tracking-[2.5px] text-[#00f0ff]/80 font-medium">
+                            READY FOR COMMAND
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Visualizer -->
+                <div class="mt-5 w-80">
+                    <canvas id="visualizer" width="320" height="55" class="mx-auto opacity-75"></canvas>
+                </div>
+
+                <!-- Current Response -->
+                <div class="mt-6 w-full max-w-md px-4">
+                    <div id="last-response" 
+                         class="response-text text-center text-xl leading-tight text-[#00f0ff] px-6 py-3 bg-black/40 border border-[#00f0ff]/20 rounded-2xl">
+                        Hello. I am PIKA.<br>
+                        <span class="text-sm text-[#00f0ff]/70">How can I assist you today?</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Command Chips -->
+            <div class="mt-8 flex flex-wrap justify-center gap-2.5 max-w-lg mx-auto">
+                <button onclick="quickCommand('time')" 
+                        class="command-chip px-4 py-1.5 text-xs border border-[#00f0ff]/40 hover:border-[#00f0ff] rounded-full flex items-center gap-x-2 text-[#00f0ff]/90 hover:text-[#00f0ff]">
+                    <i class="fa-regular fa-clock w-3"></i>
+                    <span>TIME</span>
+                </button>
+                <button onclick="quickCommand('weather')" 
+                        class="command-chip px-4 py-1.5 text-xs border border-[#00f0ff]/40 hover:border-[#00f0ff] rounded-full flex items-center gap-x-2 text-[#00f0ff]/90 hover:text-[#00f0ff]">
+                    <i class="fa-solid fa-cloud-sun w-3"></i>
+                    <span>WEATHER</span>
+                </button>
+                <button onclick="quickCommand('camera')" 
+                        class="command-chip px-4 py-1.5 text-xs border border-[#00f0ff]/40 hover:border-[#00f0ff] rounded-full flex items-center gap-x-2 text-[#00f0ff]/90 hover:text-[#00f0ff]">
+                    <i class="fa-solid fa-video w-3"></i>
+                    <span>CAMERA</span>
+                </button>
+                <button onclick="quickCommand('news')" 
+                        class="command-chip px-4 py-1.5 text-xs border border-[#00f0ff]/40 hover:border-[#00f0ff] rounded-full flex items-center gap-x-2 text-[#00f0ff]/90 hover:text-[#00f0ff]">
+                    <i class="fa-regular fa-newspaper w-3"></i>
+                    <span>NEWS</span>
+                </button>
+                <button onclick="quickCommand('date')" 
+                        class="command-chip px-4 py-1.5 text-xs border border-[#00f0ff]/40 hover:border-[#00f0ff] rounded-full flex items-center gap-x-2 text-[#00f0ff]/90 hover:text-[#00f0ff]">
+                    <i class="fa-regular fa-calendar w-3"></i>
+                    <span>DATE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating HUD Elements -->
+        <div class="absolute top-8 right-8 hidden lg:block">
+            <div class="sci-fi-panel px-4 py-3 rounded text-[10px] w-40 floating-hud">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[#00f0ff]/70">SUIT INTEGRITY</span>
+                    <span class="text-emerald-400 font-mono">100%</span>
+                </div>
+                <div class="h-px bg-[#00f0ff]/20 my-1.5"></div>
+                <div class="flex justify-between text-[10px]">
+                    <span class="text-[#00f0ff]/60">POWER</span>
+                    <span class="font-mono text-[#00f0ff]">98.4</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-8 left-8 hidden lg:block">
+            <div class="sci-fi-panel px-4 py-2.5 rounded text-[10px] w-44">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-[#00f0ff]/70">LOCATION</div>
+                        <div id="location-text" class="font-mono text-xs text-[#00f0ff]">EARTH • SYNCED</div>
+                    </div>
+                    <i class="fa-solid fa-globe text-[#00f0ff]/60"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Mic Control Bar -->
+    <div class="h-24 border-t border-[#00f0ff]/20 bg-black/70 backdrop-blur-xl flex items-center justify-center z-50 relative">
+        <div class="flex flex-col items-center">
+            
+            <!-- Mic Button -->
+            <button id="mic-btn"
+                    onclick="toggleListening()"
+                    class="mic-button group w-16 h-16 rounded-full border-[3px] border-[#00f0ff] bg-[#05050f] flex items-center justify-center relative neon-glow hover:border-[#00f0ff]">
+                
+                <div class="w-7 h-7 flex items-center justify-center text-[#00f0ff] group-active:scale-90 transition-transform">
+                    <i class="fa-solid fa-microphone text-3xl"></i>
+                </div>
+                
+                <!-- Listening ring animation -->
+                <div id="mic-ring" 
+                     class="absolute inset-0 rounded-full border border-[#00f0ff] opacity-0 transition-all"></div>
+            </button>
+            
+            <div class="mt-2 text-center">
+                <div id="mic-label" class="text-[10px] tracking-[2px] text-[#00f0ff]/70 font-medium">
+                    TAP TO SPEAK
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera Panel -->
+    <div id="camera-panel" 
+         class="hidden fixed bottom-28 right-6 w-80 sci-fi-panel rounded-2xl overflow-hidden border border-[#00f0ff]/60 shadow-2xl z-[60]">
+        <div class="px-4 py-3 flex items-center justify-between bg-black/60">
+            <div class="flex items-center gap-x-2">
+                <i class="fa-solid fa-video text-[#00f0ff]"></i>
+                <span class="text-xs tracking-widest text-[#00f0ff]">LIVE CAMERA FEED</span>
+            </div>
+            <button onclick="closeCamera()" 
+                    class="text-xs px-2.5 py-0.5 hover:bg-red-500/20 text-red-400 rounded transition-colors">
+                CLOSE
+            </button>
+        </div>
+        <div class="p-2 bg-black">
+            <video id="camera-video" autoplay playsinline class="w-full rounded-xl border border-[#00f0ff]/30"></video>
+        </div>
+        <div class="px-4 py-2 text-[10px] text-center text-[#00f0ff]/50 bg-black/60">SECURE FEED • SUIT CAM</div>
+    </div>
+
+    <!-- News Toast / Panel -->
+    <div id="news-panel" 
+         class="hidden fixed bottom-28 left-6 w-80 sci-fi-panel rounded-2xl p-5 text-sm z-[60]">
+        <div class="flex justify-between items-start mb-3">
+            <div>
+                <span class="text-xs tracking-[1.5px] text-[#00f0ff]">NETWORK FEED</span>
+                <div class="font-semibold">Latest Headlines</div>
+            </div>
+            <button onclick="closeNewsPanel()" class="text-xs text-red-400 hover:text-red-300">CLOSE</button>
+        </div>
+        <div id="news-content" class="space-y-3 text-xs text-[#00f0ff]/90"></div>
+    </div>
+
+    <script>
+        // Tailwind script
+        function initializeTailwind() {
+            document.documentElement.style.setProperty('--accent', '#00f0ff');
+        }
+        
+        // Live Clock
+        function updateLiveTime() {
+            const timeEl = document.getElementById('live-time');
+            setInterval(() => {
+                const now = new Date();
+                timeEl.textContent = now.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+            }, 1000);
+            
+            // Initial
+            const now = new Date();
+            timeEl.textContent = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // Animated Stars Background
+        let starsCanvas, starsCtx, stars = [];
+        
+        function initStars() {
+            starsCanvas = document.getElementById('stars-canvas');
+            starsCtx = starsCanvas.getContext('2d');
+            
+            function resizeCanvas() {
+                starsCanvas.width = window.innerWidth;
+                starsCanvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Create stars
+            stars = [];
+            for (let i = 0; i < 180; i++) {
+                stars.push({
+                    x: Math.random() * starsCanvas.width,
+                    y: Math.random() * starsCanvas.height,
+                    size: Math.random() * 1.8 + 0.6,
+                    speed: Math.random() * 0.08 + 0.02,
+                    opacity: Math.random() * 0.7 + 0.3,
+                    twinkleSpeed: Math.random() * 0.03 + 0.01
+                });
+            }
+            
+            animateStars();
+        }
+        
+        function animateStars() {
+            starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+            
+            for (let star of stars) {
+                star.y += star.speed;
+                if (star.y > starsCanvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * starsCanvas.width;
+                }
+                
+                // Twinkle effect
+                star.opacity += (Math.random() - 0.5) * star.twinkleSpeed;
+                if (star.opacity > 0.95) star.opacity = 0.95;
+                if (star.opacity < 0.25) star.opacity = 0.25;
+                
+                starsCtx.fillStyle = `rgba(0, 240, 255, ${star.opacity})`;
+                starsCtx.fillRect(star.x, star.y, star.size, star.size);
+                
+                // Add glow to some stars
+                if (star.size > 1.5) {
+                    starsCtx.fillStyle = `rgba(0, 240, 255, ${star.opacity * 0.3})`;
+                    starsCtx.fillRect(star.x - 1, star.y - 1, star.size + 2, star.size + 2);
+                }
+            }
+            
+            requestAnimationFrame(animateStars);
+        }
+
+        // Audio Visualizer (fake but beautiful blue animated bars)
+        let vizInterval = null;
+        let isVisualizerActive = false;
+        
+        function startVisualizer() {
+            const canvas = document.getElementById('visualizer');
+            const ctx = canvas.getContext('2d');
+            isVisualizerActive = true;
+            
+            if (vizInterval) clearInterval(vizInterval);
+            
+            let phase = 0;
+            
+            vizInterval = setInterval(() => {
+                if (!isVisualizerActive) {
+                    clearInterval(vizInterval);
+                    return;
+                }
+                
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const barCount = 28;
+                const barWidth = (canvas.width / barCount) - 3;
+                
+                for (let i = 0; i < barCount; i++) {
+                    // Create nice wave pattern
+                    const heightFactor = Math.sin(phase + i * 0.45) * 0.5 + 0.5;
+                    const randomBoost = Math.random() * 0.3;
+                    const barHeight = (heightFactor + randomBoost) * (canvas.height * 0.85);
+                    
+                    const x = i * (barWidth + 3) + 2;
+                    
+                    // Gradient fill
+                    const gradient = ctx.createLinearGradient(0, canvas.height - barHeight, 0, canvas.height);
+                    gradient.addColorStop(0, '#00f0ff');
+                    gradient.addColorStop(1, '#0066ff');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                    
+                    // Glow
+                    ctx.fillStyle = 'rgba(0, 240, 255, 0.35)';
+                    ctx.fillRect(x - 1, canvas.height - barHeight - 2, barWidth + 2, 4);
+                }
+                
+                phase += 0.12;
+            }, 60);
+        }
+        
+        function stopVisualizer() {
+            isVisualizerActive = false;
+            if (vizInterval) {
+                clearInterval(vizInterval);
+                vizInterval = null;
+            }
+            
+            // Clear canvas
+            const canvas = document.getElementById('visualizer');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Speech Recognition & Synthesis
+        let recognition = null;
+        let isListening = false;
+        let currentTranscript = '';
+        
+        function initSpeechRecognition() {
+            const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognitionAPI) {
+                console.warn('Speech Recognition not supported in this browser.');
+                document.getElementById('mic-label').innerHTML = 'VOICE NOT SUPPORTED<br><span class="text-red-400/70">Use Chrome/Edge</span>';
+                return false;
+            }
+            
+            recognition = new SpeechRecognitionAPI();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.trim();
+                currentTranscript = transcript;
+                
+                // Show what user said briefly
+                const responseEl = document.getElementById('last-response');
+                responseEl.innerHTML = `<span class="text-[#00f0ff]/60 text-sm">YOU SAID:</span><br>${transcript}`;
+                
+                setTimeout(() => {
+                    processCommand(transcript);
+                }, 650);
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                stopListeningUI();
+                
+                let msg = "Sorry, I couldn't hear you clearly.";
+                if (event.error === 'no-speech') msg = "No speech detected. Try again.";
+                if (event.error === 'audio-capture') msg = "Microphone not available.";
+                
+                speakResponse(msg);
+                document.getElementById('last-response').innerHTML = msg;
+            };
+            
+            recognition.onend = function() {
+                stopListeningUI();
+            };
+            
+            return true;
+        }
+        
+        function toggleListening() {
+            if (!recognition) {
+                const supported = initSpeechRecognition();
+                if (!supported) return;
+            }
+            
+            const micBtn = document.getElementById('mic-btn');
+            const label = document.getElementById('mic-label');
+            const orb = document.getElementById('ai-orb');
+            const status = document.getElementById('orb-status');
+            
+            if (isListening) {
+                // Stop listening
+                recognition.stop();
+                stopListeningUI();
+            } else {
+                // Start listening
+                try {
+                    recognition.start();
+                    isListening = true;
+                    
+                    // UI updates
+                    micBtn.classList.add('listening');
+                    label.innerHTML = 'LISTENING...';
+                    label.style.color = '#ff66cc';
+                    
+                    status.textContent = 'LISTENING FOR COMMAND';
+                    status.style.color = '#ff66cc';
+                    
+                    orb.style.boxShadow = '0 0 60px #ff00aa, 0 0 110px rgba(255, 0, 170, 0.5)';
+                    
+                    // Start visualizer
+                    startVisualizer();
+                    
+                    // Auto stop after 12 seconds safety
+                    setTimeout(() => {
+                        if (isListening) {
+                            recognition.stop();
+                            stopListeningUI();
+                        }
+                    }, 12000);
+                    
+                } catch (e) {
+                    console.error(e);
+                    stopListeningUI();
+                    speakResponse("Voice system temporarily unavailable.");
+                }
+            }
+        }
+        
+        function stopListeningUI() {
+            isListening = false;
+            
+            const micBtn = document.getElementById('mic-btn');
+            const label = document.getElementById('mic-label');
+            const orb = document.getElementById('ai-orb');
+            const status = document.getElementById('orb-status');
+            
+            micBtn.classList.remove('listening');
+            label.innerHTML = 'TAP TO SPEAK';
+            label.style.color = '';
+            
+            status.textContent = 'READY FOR COMMAND';
+            status.style.color = '';
+            
+            orb.style.boxShadow = '0 0 40px #00f0ff, 0 0 90px rgba(0, 240, 255, 0.4)';
+            
+            stopVisualizer();
+        }
+
+        // Text to Speech
+        function speakResponse(text) {
+            if (!('speechSynthesis' in window)) {
+                console.warn('TTS not supported');
+                return;
+            }
+            
+            // Cancel any ongoing speech
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+            utterance.pitch = 1.05;
+            utterance.volume = 0.95;
+            
+            // Try to find a nice English voice
+            const voices = window.speechSynthesis.getVoices();
+            const preferredVoice = voices.find(v => 
+                v.lang.includes('en') && 
+                (v.name.includes('Daniel') || v.name.includes('Karen') || v.name.includes('Samantha') || v.name.includes('Alex'))
+            );
+            
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+            
+            // Visual feedback while speaking
+            const orb = document.getElementById('ai-orb');
+            const originalShadow = orb.style.boxShadow;
+            
+            orb.style.boxShadow = '0 0 55px #00f0ff, 0 0 95px #00f0ff';
+            document.getElementById('orb-status').textContent = 'SPEAKING';
+            
+            utterance.onend = () => {
+                orb.style.boxShadow = originalShadow || '0 0 40px #00f0ff, 0 0 90px rgba(0, 240, 255, 0.4)';
+                document.getElementById('orb-status').textContent = 'READY FOR COMMAND';
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Process Commands - The Brain of PIKA
+        async function processCommand(transcript) {
+            const lower = transcript.toLowerCase();
+            let responseText = '';
+            const responseEl = document.getElementById('last-response');
+            
+            // Update UI immediately
+            responseEl.style.transitionDuration = '80ms';
+            
+            if (lower.includes('time') || lower.includes('clock') || lower.includes('what time')) {
+                const timeStr = new Date().toLocaleTimeString('en-US', { 
+                    hour: 'numeric', minute: '2-digit', hour12: true 
+                });
+                responseText = `The current time is ${timeStr}.`;
+                
+            } else if (lower.includes('weather') || lower.includes('temperature') || lower.includes('how hot')) {
+                responseText = await getWeatherResponse();
+                
+            } else if (lower.includes('camera') || lower.includes('webcam') || lower.includes('video feed')) {
+                openCamera();
+                responseText = "Activating live camera feed from suit systems.";
+                
+            } else if (lower.includes('close camera') || lower.includes('stop camera') || lower.includes('turn off camera')) {
+                closeCamera();
+                responseText = "Camera feed has been deactivated.";
+                
+            } else if (lower.includes('news') || lower.includes('headline') || lower.includes('what\'s happening')) {
+                showNews();
+                responseText = "Pulling latest headlines from the global network.";
+                
+            } else if (lower.includes('date') || lower.includes('today') || lower.includes('what day')) {
+                const dateStr = new Date().toLocaleDateString('en-US', { 
+                    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' 
+                });
+                responseText = `Today is ${dateStr}.`;
+                
+            } else if (lower.includes('day of the week') || lower.includes('what day is it')) {
+                const dayStr = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+                responseText = `It is ${dayStr}.`;
+                
+            } else if (lower.includes('hello') || lower.includes('hi ') || lower.includes('hey')) {
+                responseText = "Hello. All suit systems are online and ready. How may I assist you?";
+                
+            } else if (lower.includes('how are you') || lower.includes('status') || lower.includes('system check')) {
+                responseText = "All systems nominal. Suit integrity at one hundred percent. Arc reactor stable. Ready for your next command.";
+                
+            } else if (lower.includes('open ')) {
+                const match = lower.match(/open (.+)/);
+                if (match && match[1]) {
+                    const target = match[1].trim();
+                    
+                    if (target.includes('google')) {
+                        window.open('https://www.google.com', '_blank');
+                        responseText = "Opening Google in a new tab.";
+                    } else if (target.includes('youtube')) {
+                        window.open('https://www.youtube.com', '_blank');
+                        responseText = "Launching YouTube.";
+                    } else if (target.includes('github')) {
+                        window.open('https://github.com', '_blank');
+                        responseText = "Opening GitHub.";
+                    } else if (target.includes('twitter') || target.includes('x.com')) {
+                        window.open('https://x.com', '_blank');
+                        responseText = "Opening X (formerly Twitter).";
+                    } else {
+                        responseText = `I can open web services like Google or YouTube. For local computer programs such as "${target}", browser security restrictions prevent direct access. Would you like me to open a related website instead?`;
+                    }
+                }
+            } else if (lower.includes('thank')) {
+                responseText = "You're welcome. Always at your service.";
+            } else if (lower.includes('goodbye') || lower.includes('bye')) {
+                responseText = "Goodbye. Suit systems will remain on standby.";
+            } else {
+                // Default witty responses
+                const wittyResponses = [
+                    "Interesting request. My core systems are currently optimized for time, weather, camera control and news retrieval. Try one of those commands.",
+                    "Command received. For advanced natural language queries, full cloud AI integration would be required. I can still help with suit functions though.",
+                    "Processing... My current interface focuses on core operations. Ask me about the time, weather, or to open the camera.",
+                    "Acknowledged. I'm PIKA, your personal suit assistant. What else can I do for you today?"
+                ];
+                responseText = wittyResponses[Math.floor(Math.random() * wittyResponses.length)];
+            }
+            
+            // Speak and update UI
+            speakResponse(responseText);
+            
+            // Show nice formatted response
+            setTimeout(() => {
+                responseEl.innerHTML = responseText;
+                responseEl.style.transitionDuration = '400ms';
+            }, 420);
+            
+            // Reset orb status
+            setTimeout(() => {
+                if (!isListening) {
+                    document.getElementById('orb-status').textContent = 'READY FOR COMMAND';
+                }
+            }, 1800);
+        }
+
+        // Weather using real API (Open-Meteo - no key needed)
+        async function getWeatherResponse() {
+            return new Promise((resolve) => {
+                if (!navigator.geolocation) {
+                    resolve("Weather services require location access. Currently showing simulated data: 21 degrees Celsius, clear skies.");
+                    return;
+                }
+                
+                navigator.geolocation.getCurrentPosition(async (position) => {
+                    try {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        const res = await fetch(
+                            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+                        );
+                        const data = await res.json();
+                        
+                        const temp = Math.round(data.current_weather.temperature);
+                        const weatherCode = data.current_weather.weathercode;
+                        
+                        let condition = "clear";
+                        if (weatherCode >= 1 && weatherCode <= 3) condition = "partly cloudy";
+                        else if (weatherCode >= 45 && weatherCode <= 48) condition = "foggy";
+                        else if (weatherCode >= 51 && weatherCode <= 67) condition = "rainy";
+                        else if (weatherCode >= 71 && weatherCode <= 77) condition = "snowy";
+                        else if (weatherCode >= 80 && weatherCode <= 86) condition = "showers";
+                        
+                        resolve(`Current temperature is ${temp} degrees Celsius with ${condition} conditions.`);
+                        
+                    } catch (e) {
+                        resolve("Weather data temporarily unavailable. Simulated: 22 degrees, clear skies over your location.");
+                    }
+                }, () => {
+                    resolve("Location access denied. Simulated weather: 19 degrees Celsius with light clouds.");
+                });
+            });
+        }
+
+        // Camera Functions
+        let cameraStream = null;
+        
+        async function openCamera() {
+            const panel = document.getElementById('camera-panel');
+            const video = document.getElementById('camera-video');
+            
+            try {
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                }
+                
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: "user",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                video.srcObject = cameraStream;
+                panel.style.display = 'block';
+                panel.classList.remove('hidden');
+                
+                // Nice entrance animation
+                panel.style.opacity = '0';
+                setTimeout(() => {
+                    panel.style.transition = 'all 0.3s ease';
+                    panel.style.opacity = '1';
+                }, 10);
+                
+            } catch (err) {
+                console.error(err);
+                speakResponse("Unable to access the camera. Please check your permissions.");
+                document.getElementById('last-response').innerHTML = "Camera access denied or not available.";
+            }
+        }
+        
+        function closeCamera() {
+            const panel = document.getElementById('camera-panel');
+            const video = document.getElementById('camera-video');
+            
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            
+            video.srcObject = null;
+            panel.style.transition = 'all 0.2s ease';
+            panel.style.opacity = '0';
+            
+            setTimeout(() => {
+                panel.style.display = 'none';
+                panel.style.opacity = '1';
+                panel.classList.add('hidden');
+            }, 200);
+        }
+
+        // News Panel
+        function showNews() {
+            const panel = document.getElementById('news-panel');
+            const content = document.getElementById('news-content');
+            
+            const headlines = [
+                "Stark Industries announces next-gen arc reactor upgrade.",
+                "Global temperatures hit record low in polar research stations.",
+                "New AI assistant 'PIKA' deployed in advanced exosuits.",
+                "SpaceX successfully completes latest orbital mission.",
+                "Breakthrough in clean energy fusion technology reported."
+            ];
+            
+            content.innerHTML = '';
+            
+            // Pick 3 random headlines
+            const shuffled = [...headlines].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 3);
+            
+            selected.forEach((headline, index) => {
+                const div = document.createElement('div');
+                div.className = `flex gap-2.5 items-start ${index > 0 ? 'pt-2.5 border-t border-[#00f0ff]/10' : ''}`;
+                div.innerHTML = `
+                    <div class="mt-1 w-1.5 h-1.5 rounded-full bg-[#00f0ff] flex-shrink-0"></div>
+                    <div class="text-[#00f0ff]/90 leading-snug">${headline}</div>
+                `;
+                content.appendChild(div);
+            });
+            
+            panel.style.display = 'block';
+            panel.classList.remove('hidden');
+            
+            // Auto close after 22 seconds
+            setTimeout(() => {
+                if (!panel.classList.contains('hidden')) {
+                    closeNewsPanel();
+                }
+            }, 22000);
+        }
+        
+        function closeNewsPanel() {
+            const panel = document.getElementById('news-panel');
+            panel.style.transition = 'all 0.2s ease';
+            panel.style.opacity = '0';
+            
+            setTimeout(() => {
+                panel.style.display = 'none';
+                panel.style.opacity = '1';
+                panel.classList.add('hidden');
+            }, 180);
+        }
+
+        // Quick command buttons
+        function quickCommand(type) {
+            const responseEl = document.getElementById('last-response');
+            
+            let text = '';
+            
+            switch(type) {
+                case 'time':
+                    const t = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                    text = `The current time is ${t}.`;
+                    speakResponse(text);
+                    responseEl.innerHTML = text;
+                    break;
+                    
+                case 'weather':
+                    getWeatherResponse().then(w => {
+                        speakResponse(w);
+                        responseEl.innerHTML = w;
+                    });
+                    break;
+                    
+                case 'camera':
+                    openCamera();
+                    text = "Activating live camera feed.";
+                    speakResponse(text);
+                    responseEl.innerHTML = text;
+                    break;
+                    
+                case 'news':
+                    showNews();
+                    text = "Fetching latest network headlines.";
+                    speakResponse(text);
+                    responseEl.innerHTML = text;
+                    break;
+                    
+                case 'date':
+                    const d = new Date().toLocaleDateString('en-US', { 
+                        weekday: 'long', month: 'long', day: 'numeric' 
+                    });
+                    text = `Today is ${d}.`;
+                    speakResponse(text);
+                    responseEl.innerHTML = text;
+                    break;
+            }
+            
+            // Brief highlight on orb
+            const orb = document.getElementById('ai-orb');
+            orb.style.transform = 'scale(1.03)';
+            setTimeout(() => {
+                orb.style.transform = 'scale(1)';
+            }, 280);
+        }
+
+        // Fullscreen immersion mode
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+            
+            // Optional: hide some elements or enhance HUD after fullscreen
+            setTimeout(() => {
+                document.getElementById('orb-status').textContent = 'IMMERSION MODE ACTIVE';
+                setTimeout(() => {
+                    if (!isListening) document.getElementById('orb-status').textContent = 'READY FOR COMMAND';
+                }, 2800);
+            }, 600);
+        }
+
+        // Initialize location text (mock)
+        function initLocation() {
+            const locEl = document.getElementById('location-text');
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    // Simple mock city names
+                    const cities = ['NEW YORK', 'LONDON', 'TOKYO', 'DUBAI', 'BERLIN'];
+                    const randomCity = cities[Math.floor(Math.random() * cities.length)];
+                    locEl.textContent = `${randomCity} • SYNCED`;
+                }, () => {
+                    locEl.textContent = 'EARTH • SYNCED';
+                });
+            }
+        }
+
+        // Keyboard support (Space = toggle mic)
+        function initKeyboardControls() {
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    toggleListening();
+                }
+                
+                if (e.key.toLowerCase() === '?' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    const responseEl = document.getElementById('last-response');
+                    responseEl.innerHTML = "Quick help: Say 'time', 'weather', 'camera', 'news', or 'date'. Tap the mic or press SPACE.";
+                    speakResponse("Quick help activated. You can say time, weather, camera, news or date. Press space to talk.");
+                }
+            });
+            
+            // Hint on first load
+            setTimeout(() => {
+                const hint = document.createElement('div');
+                hint.className = 'fixed bottom-28 left-1/2 -translate-x-1/2 text-[10px] text-[#00f0ff]/40 tracking-widest pointer-events-none';
+                hint.innerHTML = 'Press SPACE to talk • Try saying "What time is it?"';
+                document.body.appendChild(hint);
+                
+                setTimeout(() => {
+                    hint.style.transition = 'all 0.6s ease';
+                    hint.style.opacity = '0';
+                    setTimeout(() => hint.remove(), 600);
+                }, 5200);
+            }, 8500);
+        }
+
+        // Main initialization
+        function initializePIKA() {
+            initializeTailwind();
+            updateLiveTime();
+            initStars();
+            
+            // Init speech (lazy loaded on first use)
+            // initSpeechRecognition(); // commented to avoid early permission prompt
+            
+            initLocation();
+            initKeyboardControls();
+            
+            // Welcome message after short delay
+            setTimeout(() => {
+                const status = document.getElementById('orb-status');
+                if (status.textContent === 'READY FOR COMMAND') {
+                    // Subtle welcome animation
+                    status.style.transitionDuration = '400ms';
+                }
+            }, 1200);
+            
+            // Easter egg: Click logo to show fun message
+            const logo = document.querySelector('.futuristic-font');
+            if (logo) {
+                logo.style.cursor = 'pointer';
+                logo.addEventListener('click', () => {
+                    const responseEl = document.getElementById('last-response');
+                    responseEl.innerHTML = "PIKA systems fully operational.<br><span class='text-xs text-[#00f0ff]/60'>Thank you for choosing the future.</span>";
+                    speakResponse("All systems fully operational. Thank you for choosing the future.");
+                    
+                    const orb = document.getElementById('ai-orb');
+                    orb.style.boxShadow = '0 0 80px #00f0ff, 0 0 140px #00f0ff';
+                    setTimeout(() => {
+                        orb.style.boxShadow = '0 0 40px #00f0ff, 0 0 90px rgba(0, 240, 255, 0.4)';
+                    }, 1400);
+                });
+            }
+            
+            // Make orb more interactive
+            const orbContainer = document.getElementById('ai-orb-container');
+            orbContainer.addEventListener('mouseenter', () => {
+                if (!isListening) {
+                    document.getElementById('ai-orb').style.boxShadow = '0 0 55px #00f0ff, 0 0 100px rgba(0, 240, 255, 0.55)';
+                }
+            });
+            
+            orbContainer.addEventListener('mouseleave', () => {
+                if (!isListening) {
+                    document.getElementById('ai-orb').style.boxShadow = '0 0 40px #00f0ff, 0 0 90px rgba(0, 240, 255, 0.4)';
+                }
+            });
+            
+            // Final touch: random subtle scan line speed variation
+            setInterval(() => {
+                const scan = document.getElementById('scan-line');
+                if (scan && Math.random() > 0.7) {
+                    scan.style.animationDuration = (2.2 + Math.random() * 1.1) + 's';
+                }
+            }, 14000);
+            
+            // Boot complete log
+            console.log('%c[PIKA] Futuristic voice assistant initialized successfully.', 'color:#00f0ff');
+        }
+        
+        // Boot everything
+        window.onload = initializePIKA;
+    </script>
+</body>
+</html>
